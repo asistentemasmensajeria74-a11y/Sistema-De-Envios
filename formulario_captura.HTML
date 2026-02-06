@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Captura</title>
+    <style>
+        /* ---------------------- ESTILOS GENERALES ---------------------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #1a1a1a; color: white; }
+
+        /* ---------------------- BARRA SUPERIOR ---------------------- */
+        .top-bar { 
+            background: #2da42d; 
+            padding: 8px 16px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+        }
+        .menu-hamburguesa { font-size: 24px; cursor: pointer; }
+        .top-bar h1 { font-size: 18px; }
+        .imagen-logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        /* Estilo para cuando el logo no carga */
+        .imagen-logo-fallback {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #2da42d;
+        }
+
+        /* ---------------------- MENÚ DESPLEGABLE ---------------------- */
+        .menu-desplegable {
+            background: #2b2b2b;
+            width: 100%;
+            max-width: 300px;
+            height: calc(100vh - 60px);
+            position: fixed;
+            top: 60px;
+            left: -100%;
+            padding-top: 16px;
+            padding-left: 16px;
+            transition: left 0.3s;
+            z-index: 50;
+            border-right: 2px solid #2da42d;
+            border-bottom: 2px solid #2da42d;
+        }
+        .menu-desplegable.mostrar {
+            left: 0;
+        }
+        .menu-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #3a3a3a;
+            cursor: pointer;
+            color: #2da42d;
+        }
+        .menu-item:last-child {
+            border: none;
+            color: #ff4444;
+        }
+
+        /* ---------------------- ÁREA DE CONTENIDO ---------------------- */
+        .area-contenido { padding: 16px; margin-top: 10px; }
+
+        /* ---------------------- LÍNEA INFERIOR ---------------------- */
+        .linea-inferior { background: #2da42d; height: 8px; width: 100%; position: fixed; bottom: 0; }
+
+        /* ---------------------- ESTILOS FORMULARIO ---------------------- */
+        .formulario { background: #2b2b2b; padding: 20px; border-radius: 8px; }
+        .formulario h2 { display: none; } /* Ocultar el segundo encabezado */
+        .campo { margin-bottom: 15px; }
+        .campo label { display: block; margin-bottom: 5px; }
+        .campo input, .campo select {
+            width: 100%; padding: 10px;
+            background: #1a1a1a; border: 1px solid #2da42d; border-radius: 4px; color: white;
+        }
+        .campo select option { background: #2b2b2b; }
+        .error { color: #ff4444; font-size: 12px; margin-top: 5px; display: none; }
+        .contador { color: #999; font-size: 12px; margin-top: 3px; }
+        .botones { display: flex; gap: 10px; margin-top: 20px; }
+        .btn { width: 50%; padding: 10px; border: none; border-radius: 4px; color: white; cursor: pointer; }
+        .btn-cancelar { background: #4a4a4a; }
+        .btn-guardar { background: #2da42d; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ---------------------- ESTRUCTURA VISIBLE ---------------------- -->
+    <div class="top-bar">
+        <div class="menu-hamburguesa" id="btn-menu">
+            <i class="fas fa-bars"></i> <!-- Menú de hamburguesa en lugar de flecha -->
+        </div>
+        <h1>CAPTURA DE PEDIDOS</h1>
+        <!-- LOGO CON RESPALDO CUANDO NO CARGA -->
+        <div id="contenedor-logo">
+            <img src="https://www.appsheet.com:443/fsimage.png?appid=8368c2cc-37ad-4fd3-b3f2-216521841953&datasource=google&filename=DocId%3D10RJ010Q-Xx_4selmW5HY-Lq07PVvvqlp&signature=4fd4e2a849958901a08a94b432662ee1216c8f7169e80dc93b8e45471c819e48&tableprovider=google&userid=5923152" 
+                 alt="Logo" 
+                 class="imagen-logo"
+                 onError="mostrarLogoRespaldo()">
+        </div>
+    </div>
+
+    <!-- MENÚ DESPLEGABLE AGREGADO -->
+    <div class="menu-desplegable" id="menu">
+        <div class="menu-item" onclick="cargarFormularioCaptura()">CAPTURA</div>
+        <div class="menu-item" onclick="abrirProgramados()">PROGRAMADOS</div>
+        <div class="menu-item" onclick="abrirEnProceso()">EN PROCESO</div>
+        <div class="menu-item" onclick="abrirClientesAgrupados()">MIS CLIENTES</div>
+        <div class="menu-item">REPORTE GENERAL</div>
+        <div class="menu-item" onclick="abrirMiPerfil()">MI PERFIL</div>
+        <div class="menu-item" onclick="cerrarSesion()">SALIR</div>
+    </div>
+
+    <div class="area-contenido">
+        <div class="formulario">
+            <!-- Segundo encabezado eliminado -->
+            
+            <div class="campo">
+                <label>ENVIA:</label>
+                <!-- CAMPO DONDE APARECERÁ EL NOMBRE DEL VENDEDOR LOGUEADO -->
+                <input type="text" id="nombre-vendedor" readonly>
+            </div>
+
+            <div class="campo">
+                <label>NOMBRE RECIBE *:</label>
+                <input type="text" id="nombre-recibe" maxlength="30">
+                <div class="error" id="error-nombre">Campo obligatorio (máx. 30 caracteres)</div>
+                <div class="contador" id="contador-nombre">0/30 caracteres</div>
+            </div>
+
+            <div class="campo">
+                <label>APELLIDO RECIBE *:</label>
+                <input type="text" id="apellido-recibe" maxlength="30">
+                <div class="error" id="error-apellido">Campo obligatorio (máx. 30 caracteres)</div>
+                <div class="contador" id="contador-apellido">0/30 caracteres</div>
+            </div>
+
+            <div class="campo">
+                <label>DIRECCIÓN *:</label>
+                <input type="text" id="direccion" maxlength="60">
+                <div class="error" id="error-direccion">Campo obligatorio (máx. 60 caracteres)</div>
+                <div class="contador" id="contador-direccion">0/60 caracteres</div>
+            </div>
+
+            <div class="campo">
+                <label>ZONA *:</label>
+                <select id="zona">
+                    <option value="">-- Selecciona una zona --</option>
+                    <option value="SALTILLO">SALTILLO</option>
+                    <option value="RAMOS">RAMOS</option> <!-- Modificado a solo RAMOS y mayúsculas -->
+                    <option value="ARTEAGA">ARTEAGA</option>
+                </select>
+                <div class="error" id="error-zona">Debes seleccionar una zona</div>
+            </div>
+
+            <div class="campo">
+                <label>TELÉFONO *:</label>
+                <input type="tel" id="telefono" maxlength="10" minlength="10">
+                <div class="error" id="error-telefono">Debe ser 10 números exactos</div>
+                <div class="contador" id="contador-telefono">0/10 caracteres</div>
+            </div>
+
+            <div class="campo">
+                <label>REFERENCIA *:</label>
+                <input type="text" id="referencia" maxlength="60">
+                <div class="error" id="error-referencia">Campo obligatorio (máx. 60 caracteres)</div>
+                <div class="contador" id="contador-referencia">0/60 caracteres</div>
+            </div>
+
+            <div class="campo">
+                <label>CONTENIDO *:</label>
+                <input type="text" id="contenido" maxlength="40">
+                <div class="error" id="error-contenido">Campo obligatorio (máx. 40 caracteres)</div>
+                <div class="contador" id="contador-contenido">0/40 caracteres</div>
+            </div>
+
+            <div class="campo">
+                <label>COBRAR *:</label>
+                <input type="number" id="cobrar" step="5.00">
+                <div class="error" id="error-cobrar">Campo obligatorio (ingresa un monto válido)</div>
+            </div>
+
+            <div class="botones">
+                <button class="btn btn-cancelar" onclick="cancelarYVolver()">CANCELAR</button>
+                <button class="btn btn-guardar" onclick="guardarDatos()">GUARDAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="linea-inferior"></div>
+
+
+    <!-- ---------------------- CÓDIGO DE FUNCIONES ---------------------- -->
+    <script>
+        // URL DEL SCRIPT DE GOOGLE SHEETS - REEMPLAZA ESTA LÍNEA CON TU URL REAL
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_aBWgPzdKEWqiEFSuzyYZ95Lvc23ijU8dNqy8eckShQfL1oryFGKx1fIOThhFlXEs/exec";
+        const menu = document.getElementById('menu');
+        const btnMenu = document.getElementById('btn-menu');
+
+        /* ---------------------- FUNCIÓN PARA ABRIR/CERRAR MENÚ ---------------------- */
+        btnMenu.addEventListener('click', function(e) {
+            e.stopPropagation();
+            menu.classList.toggle('mostrar');
+        });
+
+        // OCULTAR MENÚ AL HACER CLIC FUERA
+        document.addEventListener('click', function(e) {
+            if (!menu.contains(e.target) && e.target !== btnMenu && !btnMenu.contains(e.target)) {
+                menu.classList.remove('mostrar');
+            }
+        });
+
+        // EVITAR QUE EL CLIC DENTRO DEL MENÚ LO CIERRE
+        menu.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        /* ---------------------- FUNCIONES DEL MENÚ ---------------------- */
+        function cargarFormularioCaptura() {
+            menu.classList.remove('mostrar');
+            window.location.href = "formulario_captura.html";
+        }
+
+        function abrirProgramados() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Pedidos_Programados.html";
+        }
+
+         function abrirEnProceso() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Pedidos_En_Proceso.html";
+        }
+
+        function abrirClientesAgrupados() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Clientes_Agrupados.html";
+        }
+
+	function abrirMiPerfil() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Mi_Perfil.html";
+        }
+
+       function cerrarSesion() {
+            const confirmar = confirm('¿Seguro que quieres salir? 🤔');
+            if(confirmar) {
+                alert('Sesión cerrada correctamente! 👋');
+                window.location.href = "Inicio de Sesion.html";
+            }
+            menu.classList.remove('mostrar');
+        }
+
+        /* ---------------------- FUNCIÓN 2: CONTADORES ---------------------- */
+        function iniciarContadores() {
+            // Nombre
+            document.getElementById('nombre-recibe').addEventListener('input', function() {
+                const contador = document.getElementById('contador-nombre');
+                contador.textContent = `${this.value.length}/30 caracteres`;
+            });
+
+            // Apellido
+            document.getElementById('apellido-recibe').addEventListener('input', function() {
+                const contador = document.getElementById('contador-apellido');
+                contador.textContent = `${this.value.length}/30 caracteres`;
+            });
+
+            // Dirección
+            document.getElementById('direccion').addEventListener('input', function() {
+                const contador = document.getElementById('contador-direccion');
+                contador.textContent = `${this.value.length}/60 caracteres`;
+            });
+
+            // Teléfono
+            document.getElementById('telefono').addEventListener('input', function() {
+                const contador = document.getElementById('contador-telefono');
+                contador.textContent = `${this.value.length}/10 caracteres`;
+            });
+
+            // Referencia
+            document.getElementById('referencia').addEventListener('input', function() {
+                const contador = document.getElementById('contador-referencia');
+                contador.textContent = `${this.value.length}/60 caracteres`;
+            });
+
+            // Contenido
+            document.getElementById('contenido').addEventListener('input', function() {
+                const contador = document.getElementById('contador-contenido');
+                contador.textContent = `${this.value.length}/40 caracteres`;
+            });
+        }
+
+        /* ---------------------- FUNCIÓN 3: EVENTOS ENTER ---------------------- */
+        function iniciarEventosEnter() {
+            // Nombre → Apellido
+            document.getElementById('nombre-recibe').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('apellido-recibe').focus();
+                }
+            });
+
+            // Apellido → Dirección
+            document.getElementById('apellido-recibe').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('direccion').focus();
+                }
+            });
+
+            // Dirección → Zona
+            document.getElementById('direccion').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('zona').focus();
+                }
+            });
+
+            // Zona → Teléfono
+            document.getElementById('zona').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('telefono').focus();
+                }
+            });
+
+            // Teléfono → Referencia
+            document.getElementById('telefono').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('referencia').focus();
+                }
+            });
+
+            // Referencia → Contenido
+            document.getElementById('referencia').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('contenido').focus();
+                }
+            });
+
+            // Contenido → Cobrar
+            document.getElementById('contenido').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('cobrar').focus();
+                }
+            });
+
+            // Cobrar → Guardar
+            document.getElementById('cobrar').addEventListener('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    document.querySelector('.btn-guardar').focus();
+                }
+            });
+        }
+
+        /* ---------------------- FUNCIÓN 4: CANCELAR Y VOLVER ---------------------- */
+        function cancelarYVolver() {
+            const confirmar = confirm('¿Seguro que quieres cancelar? 🤔');
+            if(confirmar) {
+                menu.classList.remove('mostrar');
+                window.location.href = "menu_usuario_local.html";
+            }
+        }
+
+        /* ---------------------- FUNCIÓN 5: GUARDAR DATOS CON CONVERSIÓN A MAYÚSCULAS ---------------------- */
+	    function guardarDatos() {
+            let esValido = true;
+
+            // Validar Nombre
+            const nombre = document.getElementById('nombre-recibe');
+            const errorNombre = document.getElementById('error-nombre');
+            if(nombre.value.trim() === '' || nombre.value.length > 30) {
+                errorNombre.style.display = 'block';
+                nombre.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorNombre.style.display = 'none';
+                nombre.style.borderColor = '#2da42d';
+            }
+
+            // Validar Apellido
+            const apellido = document.getElementById('apellido-recibe');
+            const errorApellido = document.getElementById('error-apellido');
+            if(apellido.value.trim() === '' || apellido.value.length > 30) {
+                errorApellido.style.display = 'block';
+                apellido.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorApellido.style.display = 'none';
+                apellido.style.borderColor = '#2da42d';
+            }
+
+            // Validar Dirección
+            const direccion = document.getElementById('direccion');
+            const errorDireccion = document.getElementById('error-direccion');
+            if(direccion.value.trim() === '' || direccion.value.length > 60) {
+                errorDireccion.style.display = 'block';
+                direccion.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorDireccion.style.display = 'none';
+                direccion.style.borderColor = '#2da42d';
+            }
+
+            // Validar Zona
+            const zona = document.getElementById('zona');
+            const errorZona = document.getElementById('error-zona');
+            if(zona.value === '') {
+                errorZona.style.display = 'block';
+                zona.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorZona.style.display = 'none';
+                zona.style.borderColor = '#2da42d';
+            }
+
+            // Validar Teléfono
+            const telefono = document.getElementById('telefono');
+            const errorTelefono = document.getElementById('error-telefono');
+            if(!/^\d{10}$/.test(telefono.value)) {
+                errorTelefono.style.display = 'block';
+                telefono.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorTelefono.style.display = 'none';
+                telefono.style.borderColor = '#2da42d';
+            }
+
+            // Validar Referencia
+            const referencia = document.getElementById('referencia');
+            const errorReferencia = document.getElementById('error-referencia');
+            if(referencia.value.trim() === '' || referencia.value.length > 60) {
+                errorReferencia.style.display = 'block';
+                referencia.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorReferencia.style.display = 'none';
+                referencia.style.borderColor = '#2da42d';
+            }
+
+            // Validar Contenido
+            const contenido = document.getElementById('contenido');
+            const errorContenido = document.getElementById('error-contenido');
+            if(contenido.value.trim() === '' || contenido.value.length > 40) {
+                errorContenido.style.display = 'block';
+                contenido.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorContenido.style.display = 'none';
+                contenido.style.borderColor = '#2da42d';
+            }
+
+            // Validar Cobrar
+            const cobrar = document.getElementById('cobrar');
+            const errorCobrar = document.getElementById('error-cobrar');
+            if(cobrar.value === '' || cobrar.value <= 0) {
+                errorCobrar.style.display = 'block';
+                cobrar.style.borderColor = '#ff4444';
+                esValido = false;
+            } else {
+                errorCobrar.style.display = 'none';
+                cobrar.style.borderColor = '#2da42d';
+            }
+
+            // Si todo está válido
+            if(esValido) {
+                // CONVERTIR DATOS DE TEXTO A MAYÚSCULAS
+                const datosPedido = {
+                    envia: document.getElementById('nombre-vendedor').value, // Sin mayúsculas para mantener el nombre original
+                    nombreRecibe: nombre.value.trim().toUpperCase(),
+                    apellidoRecibe: apellido.value.trim().toUpperCase(),
+                    direccion: direccion.value.trim().toUpperCase(),
+                    zona: zona.value.toUpperCase(),
+                    telefono: telefono.value,
+                    referencia: referencia.value.trim().toUpperCase(),
+                    contenido: contenido.value.trim().toUpperCase(),
+                    cobrar: cobrar.value
+                };
+
+                // ENVIAR A GOOGLE SHEETS CON LA URL CORRECTA
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `action=capturarPedido&` +
+                          `envia=${encodeURIComponent(datosPedido.envia)}&` +
+                          `nombreRecibe=${encodeURIComponent(datosPedido.nombreRecibe)}&` +
+                          `apellidoRecibe=${encodeURIComponent(datosPedido.apellidoRecibe)}&` +
+                          `direccion=${encodeURIComponent(datosPedido.direccion)}&` +
+                          `zona=${encodeURIComponent(datosPedido.zona)}&` +
+                          `telefono=${encodeURIComponent(datosPedido.telefono)}&` +
+                          `referencia=${encodeURIComponent(datosPedido.referencia)}&` +
+                          `contenido=${encodeURIComponent(datosPedido.contenido)}&` +
+                          `cobrar=${encodeURIComponent(datosPedido.cobrar)}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if(data.status === "ok" || data.success) {
+                        alert('Pedido guardado correctamente! 🎉');
+                        // Limpiar campos
+                        document.getElementById('nombre-recibe').value = '';
+                        document.getElementById('apellido-recibe').value = '';
+                        document.getElementById('direccion').value = '';
+                        document.getElementById('zona').value = '';
+                        document.getElementById('telefono').value = '';
+                        document.getElementById('referencia').value = '';
+                        document.getElementById('contenido').value = '';
+                        document.getElementById('cobrar').value = '';
+                        
+                        // Reiniciar contadores
+                        document.getElementById('contador-nombre').textContent = '0/30 caracteres';
+                        document.getElementById('contador-apellido').textContent = '0/30 caracteres';
+                        document.getElementById('contador-direccion').textContent = '0/60 caracteres';
+                        document.getElementById('contador-telefono').textContent = '0/10 caracteres';
+                        document.getElementById('contador-referencia').textContent = '0/60 caracteres';
+                        document.getElementById('contador-contenido').textContent = '0/40 caracteres';
+                        
+                        // Foco en el primer campo
+                        document.getElementById('nombre-recibe').focus();
+                    } else {
+                        alert('Error al guardar: ' + (data.message || 'Verifica la URL del script') + ' ❌');
+                    }
+                })
+                .catch(error => {
+                    alert('Error de conexión: Verifica que la URL del script sea correcta ❌');
+                    console.log(error); // Para ver el error completo en la consola
+                });
+            } else {
+                alert('Por favor completa todos los campos correctamente ❌');
+            }
+        }
+
+        /* ---------------------- FUNCIÓN 6: MOSTRAR NOMBRE DEL VENDEDOR ---------------------- */
+        function mostrarNombreVendedor() {
+            const nombreVendedor = sessionStorage.getItem('usuarioActual');
+            const campoVendedor = document.getElementById('nombre-vendedor');
+            
+            if(nombreVendedor) {
+                campoVendedor.value = nombreVendedor; // Nombre tal como está guardado
+            } else {
+                // Si no encuentra el nombre, redirige al archivo de login CORRECTO
+                alert('Debes iniciar sesión primero! 🔐');
+                window.location.href = "Inicio de Sesion.html";
+            }
+        }
+
+        /* ---------------------- FUNCIÓN 7: RESPALDO DEL LOGO ---------------------- */
+        function mostrarLogoRespaldo() {
+            const contenedorLogo = document.getElementById('contenedor-logo');
+            contenedorLogo.innerHTML = '<div class="imagen-logo-fallback"><i class="fas fa-store"></i></div>';
+        }
+
+        // Iniciar todas las funciones cuando carga el formulario
+        window.onload = function() {
+            iniciarContadores();
+            iniciarEventosEnter();
+            mostrarNombreVendedor();
+        }
+    </script>
+</body>
+</html>

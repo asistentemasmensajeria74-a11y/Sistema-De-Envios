@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>📦 PEDIDOS PROGRAMADOS</title>
+    <style>
+        /* ESTILO EXACTO AL DE TU CAPTURA DE PEDIDOS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body {
+            background-color: #1e1e1e; /* FONDO OSCURO */
+            color: #00ff00; /* TEXTO VERDE FLUORESCENTE */
+            padding: 15px;
+        }
+        /* BARRA SUPERIOR */
+        .top-bar {
+            background-color: #00cc00; /* VERDE BRILLANTE */
+            color: #000000; /* TEXTO NEGRO */
+            padding: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            position: relative; /* Para posicionar el menú correctamente */
+        }
+        .top-bar .menu-btn {
+            float: left;
+            background: none;
+            border: none;
+            color: #000000;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        /* MENÚ DESPLEGABLE (igual que en el menú de usuario) */
+        .menu-desplegable {
+            background: #2b2b2b;
+            width: 100%;
+            max-width: 300px;
+            height: calc(100vh - 60px);
+            position: fixed;
+            top: 60px;
+            left: -100%;
+            padding-top: 16px;
+            padding-left: 16px;
+            transition: left 0.3s;
+            z-index: 50;
+            border-right: 2px solid #00ff00;
+            border-bottom: 2px solid #00ff00;
+        }
+        .menu-desplegable.mostrar {
+            left: 0;
+        }
+        .menu-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #3a3a3a;
+            cursor: pointer;
+            color: #00ff00;
+        }
+        .menu-item:last-child {
+            border: none;
+            color: #ff4444;
+        }
+        /* CONTENEDOR DE MENSAJE Y BOTÓN */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background-color: #2b2b2b;
+            padding: 15px;
+            border: 1px solid #00ff00;
+        }
+        /* BOTONES GENERALES */
+        .btn-refresh, .btn-editar, .btn-guardar {
+            background-color: transparent;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 8px 18px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-refresh:hover, .btn-editar:hover, .btn-guardar:hover {
+            background-color: #00ff00;
+            color: #000000;
+            font-weight: bold;
+        }
+        .btn-guardar {
+            border-color: #00ccff;
+            color: #00ccff;
+        }
+        .btn-guardar:hover {
+            background-color: #00ccff;
+        }
+        /* BOTÓN DE ELIMINAR */
+        .btn-eliminar {
+            background-color: transparent;
+            color: #ff4444;
+            border: 2px solid #ff4444;
+            padding: 8px 18px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 5px;
+        }
+        .btn-eliminar:hover {
+            background-color: #ff4444;
+            color: #000000;
+            font-weight: bold;
+        }
+        /* TABLA */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+        th {
+            background-color: #2b2b2b; /* FONDO OSCURO CLARO */
+            color: #00ff00;
+            border-bottom: 2px solid #00ff00;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        td {
+            background-color: #2b2b2b;
+            color: #ffffff; /* TEXTO BLANCO EN CELDAS */
+            border-bottom: 1px solid #00ff00;
+            padding: 10px;
+        }
+        tr:hover td {
+            color: #00ff00; /* TEXTO VERDE AL PASAR EL MOUSE */
+        }
+        /* CELDAS EDITABLES */
+        .editable {
+            cursor: pointer;
+        }
+        .editable:hover {
+            background-color: #3a3a3a;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            background-color: #3a3a3a;
+            color: #ffffff;
+            border: 1px solid #00ff00;
+            padding: 8px;
+            font-size: 15px;
+        }
+        select {
+            width: 100%;
+            background-color: #3a3a3a;
+            color: #ffffff;
+            border: 1px solid #00ff00;
+            padding: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        /* Evitar que el select o input pierdan el foco */
+        input:focus, select:focus {
+            outline: 2px solid #00ccff;
+        }
+        /* MENSAJES */
+        .no-data, .loading, .success {
+            font-size: 16px;
+            margin: 0;
+        }
+        .no-data {
+            color: #ff4444;
+        }
+        .loading {
+            color: #00ff00;
+        }
+        .success {
+            color: #00ff00;
+        }
+    </style>
+    <!-- Agregamos Font Awesome para el ícono de menú -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- BARRA SUPERIOR -->
+    <div class="top-bar">
+        <button class="menu-btn" id="btn-menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <span id="titulo-pedidos">PEDIDOS PROGRAMADOS</span>
+    </div>
+
+    <!-- MENÚ DESPLEGABLE -->
+    <div class="menu-desplegable" id="menu">
+        <div class="menu-item" onclick="cargarFormularioCaptura()">CAPTURA</div>
+        <div class="menu-item" onclick="abrirProgramados()">PROGRAMADOS</div>
+        <div class="menu-item" onclick="abrirEnProceso()">EN PROCESO</div>
+        <div class="menu-item" onclick="abrirClientesAgrupados()">MIS CLIENTES</div>
+        <div class="menu-item">REPORTE GENERAL</div>
+        <div class="menu-item" onclick="abrirMiPerfil()">MI PERFIL</div>
+        <div class="menu-item" onclick="cerrarSesion()">SALIR</div>
+    </div>
+
+    <!-- CONTENEDOR UNIDO DE MENSAJE Y BOTÓN -->
+    <div class="header-section" id="header-info">
+        <p class="loading">CARGANDO PEDIDOS...</p>
+        <button class="btn-refresh" onclick="cargarLista()">🔄 ACTUALIZAR LISTA</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <script>
+        // ---------------------- CAMBIA ESTA LÍNEA POR TU URL ----------------------
+        const URL_DE_TU_SCRIPT = "https://script.google.com/macros/s/AKfycbx_aBWgPzdKEWqiEFSuzyYZ95Lvc23ijU8dNqy8eckShQfL1oryFGKx1fIOThhFlXEs/exec";
+        const NOMBRE_VENDEDOR = sessionStorage.getItem("usuarioActual");
+        const menu = document.getElementById('menu');
+        const btnMenu = document.getElementById('btn-menu');
+
+        // ---------------------- FUNCIÓN PARA ABRIR/CERRAR MENÚ ----------------------
+        btnMenu.addEventListener('click', function(e) {
+            e.stopPropagation(); // Evitar que el clic se propague al body
+            menu.classList.toggle('mostrar');
+        });
+
+        // ---------------------- OCULTAR MENÚ AL HACER CLIC FUERA ----------------------
+        document.addEventListener('click', function(e) {
+            // Verificar si el clic fue fuera del menú y del botón de menú
+            if (!menu.contains(e.target) && e.target !== btnMenu && !btnMenu.contains(e.target)) {
+                menu.classList.remove('mostrar');
+            }
+        });
+
+        // Evitar que el clic dentro del menú lo cierre
+        menu.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // ---------------------- FUNCIONES DEL MENÚ ----------------------
+        function cargarFormularioCaptura() {
+            menu.classList.remove('mostrar');
+            window.location.href = "formulario_captura.html";
+        }
+
+        function abrirProgramados() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Pedidos_Programados.html";
+        }
+         
+	function abrirEnProceso() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Pedidos_En_Proceso.html";
+        }
+        
+        function abrirClientesAgrupados() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Clientes_Agrupados.html";
+        }
+
+	function abrirMiPerfil() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Mi_Perfil.html";
+        }
+
+	function cerrarSesion() {
+            const confirmar = confirm('¿Seguro que quieres salir? 🤔');
+            if(confirmar) {
+                alert('Sesión cerrada correctamente! 👋');
+                window.location.href = "Inicio de Sesion.html";
+            }
+            menu.classList.remove('mostrar');
+        }
+
+        // ---------------------- FUNCIÓN PARA CARGAR LISTA ----------------------
+        function cargarLista() {
+            // Actualizar título con nombre del vendedor
+            if(NOMBRE_VENDEDOR) {
+                document.getElementById('titulo-pedidos').textContent = `ENVIOS DE ${NOMBRE_VENDEDOR.toUpperCase()}`;
+            } else {
+                document.getElementById('titulo-pedidos').textContent = "PEDIDOS PROGRAMADOS";
+            }
+
+            document.getElementById("header-info").getElementsByTagName("p")[0].innerHTML = "CARGANDO PEDIDOS...";
+            document.getElementById("header-info").getElementsByTagName("p")[0].className = "loading";
+
+            fetch(URL_DE_TU_SCRIPT, {
+                method: "POST",
+                body: new URLSearchParams({
+                    action: "obtenerPedidos",
+                    vendedor: NOMBRE_VENDEDOR
+                })
+            })
+            .then(respuesta => respuesta.json())
+            .then(datos => {
+                let contenidoTabla = "";
+                let mensajeHeader = "";
+
+                if (datos.success) {
+                    if (datos.pedidos.length === 0) {
+                        mensajeHeader = "<p class='no-data'>❌ NO HAY PEDIDOS PROGRAMADOS</p>";
+                    } else {
+                        mensajeHeader = `<p class='success'>✅ ${datos.pedidos.length} PEDIDOS PROGRAMADOS</p>`;
+                        contenidoTabla += `<table>
+                            <thead>
+                                <tr>
+                                    <th>NOMBRE RECIBE</th>
+                                    <th>APELLIDO RECIBE</th>
+                                    <th>DIRECCIÓN</th>
+				    <th>ZONA</th>
+				    <th>TELÉFONO</th>
+                                    <th>REFERENCIA DOM.</th>
+                                    <th>CONTENIDO</th>
+                                    <th>COBRAR ($)</th>
+                                    <th>ACCIONES</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+
+                        datos.pedidos.forEach(pedido => {
+                            contenidoTabla += `<tr data-id="${pedido.idRuta}">
+                                <td class="editable" data-campo="nombredirecto">${pedido.nombredirecto || "-"}</td>
+                                <td class="editable" data-campo="apellidoredirecto">${pedido.apellidoredirecto || "-"}</td>
+                                <td class="editable" data-campo="direccion">${pedido.direccion || "-"}</td>
+   				<td class="editable" data-campo="zona">${pedido.zona || "-"}</td>
+				<td class="editable" data-campo="telefono">${pedido.telefono || "-"}</td>
+                                <td class="editable" data-campo="referencia">${pedido.referencia || "-"}</td>
+                                <td class="editable" data-campo="contenido">${pedido.contenido || "-"}</td>
+                                <td class="editable" data-campo="cobrar">${pedido.cobrar || "0.00"}</td>
+                                <td>
+                                    <button class="btn-editar" onclick="editarPedido(this)">✏️ Editar</button>
+                                    <button class="btn-guardar" onclick="actualizarPedido(this)" style="display:none;">💾 Guardar</button>
+                                    <button class="btn-eliminar" onclick="eliminarPedido(this)">🗑️ Eliminar</button>
+                                </td>
+                            </tr>`;
+                        });
+
+                        contenidoTabla += `</tbody></table>`;
+                    }
+                } else {
+                    mensajeHeader = `<p class='no-data'>❌ ERROR: ${datos.message}</p>`;
+                }
+
+                document.getElementById("header-info").getElementsByTagName("p")[0].outerHTML = mensajeHeader;
+                document.getElementById("resultado").innerHTML = contenidoTabla;
+
+                // Agregar evento de clic a celdas editables
+                document.querySelectorAll(".editable").forEach(celda => {
+                    celda.addEventListener("click", function(e) {
+                        // Evitar propagación del evento para que no cierre el select
+                        e.stopPropagation();
+                        // Solo si está en modo edición
+                        if (this.parentElement.classList.contains("editando")) {
+                            const valorActual = this.textContent.trim() === "-" ? "" : this.textContent.trim();
+                            const campo = this.getAttribute("data-campo");
+                            
+                            // Solo crear el input/select si no existe ya
+                            if (!this.querySelector("input") && !this.querySelector("select")) {
+                                // Reemplazar texto por input o select según el campo
+                                if (campo === "cobrar") {
+                                    this.innerHTML = `<input type="number" step="5.00" value="${valorActual}">`;
+                                } else if (campo === "zona") {
+                                    // Menú desplegable para zona
+                                    this.innerHTML = `<select>
+                                        <option value="" ${valorActual === "" ? "selected" : ""}>-- Seleccionar --</option>
+                                        <option value="SALTILLO" ${valorActual === "SALTILLO" ? "selected" : ""}>SALTILLO</option>
+                                        <option value="RAMOS" ${valorActual === "RAMOS" ? "selected" : ""}>RAMOS</option>
+                                        <option value="ARTEAGA" ${valorActual === "ARTEAGA" ? "selected" : ""}>ARTEAGA</option>
+                                    </select>`;
+                                } else {
+                                    this.innerHTML = `<input type="text" value="${valorActual}">`;
+                                }
+                                const elemento = this.querySelector(campo === "zona" ? "select" : "input");
+                                elemento.focus();
+                                
+                                // Guardar el valor cuando se cambie el select
+                                if (campo === "zona") {
+                                    elemento.addEventListener("change", function() {
+                                        celda.textContent = this.value === "" ? "-" : this.value;
+                                    });
+                                }
+                            }
+                        }
+                    });
+                });
+            })
+            .catch(error => {
+                document.getElementById("header-info").getElementsByTagName("p")[0].outerHTML = `<p class='no-data'>❌ ERROR DE CONEXIÓN</p>`;
+                document.getElementById("resultado").innerHTML = "";
+            });
+        }
+
+        // ---------------------- FUNCIÓN PARA ACTIVAR EDICIÓN ----------------------
+        function editarPedido(boton) {
+            const fila = boton.parentElement.parentElement;
+            // Remover edición de otras filas si existe
+		document.querySelectorAll("tr.editando").forEach(f => {
+                f.classList.remove("editando");
+                f.style.backgroundColor = "#2b2b2b";
+                const btnEditar = f.querySelector(".btn-editar");
+                const btnGuardar = f.querySelector(".btn-guardar");
+                if (btnEditar) btnEditar.style.display = "inline-block";
+                if (btnGuardar) btnGuardar.style.display = "none";
+                // Restaurar texto si había inputs/selects
+                f.querySelectorAll(".editable").forEach(celda => {
+                    if (celda.querySelector("input") || celda.querySelector("select")) {
+                        const valor = celda.querySelector("input") ? celda.querySelector("input").value.trim() : celda.querySelector("select").value.trim();
+                        celda.textContent = valor === "" ? "-" : valor;
+                    }
+                });
+            });
+            // Activar edición en la fila seleccionada
+            fila.classList.add("editando");
+            boton.style.display = "none";
+            boton.nextElementSibling.style.display = "inline-block";
+            fila.style.backgroundColor = "#3a3a3a";
+        }
+
+        // ---------------------- FUNCIÓN PARA GUARDAR CAMBIOS ----------------------
+        function actualizarPedido(boton) {
+            const fila = boton.parentElement.parentElement;
+            const idPedido = fila.getAttribute("data-id");
+            const cambios = {};
+
+            // Recoger datos de las celdas editadas
+            fila.querySelectorAll(".editable").forEach(celda => {
+                const campo = celda.getAttribute("data-campo");
+                let valor = "";
+
+                if (celda.querySelector("input") || celda.querySelector("select")) {
+                    valor = celda.querySelector(campo === "zona" ? "select" : "input").value.trim();
+                    celda.textContent = valor === "" ? "-" : valor;
+                } else {
+                    valor = celda.textContent.trim() === "-" ? "" : celda.textContent.trim();
+                }
+
+                cambios[campo] = valor;
+            });
+
+            // Enviar cambios al script de Google
+            fetch(URL_DE_TU_SCRIPT, {
+                method: "POST",
+                body: new URLSearchParams({
+                    action: "actualizarPedido",
+                    idPedido: idPedido,
+                    cambios: JSON.stringify(cambios)
+                })
+            })
+            .then(respuesta => respuesta.json())
+            .then(datos => {
+                if (datos.success) {
+                    alert("✅ Cambios guardados correctamente");
+                } else {
+                    alert("❌ Error al guardar: " + datos.message);
+                }
+
+                // Salir del modo edición
+                fila.classList.remove("editando");
+                boton.style.display = "none";
+                boton.previousElementSibling.style.display = "inline-block";
+                fila.style.backgroundColor = "#2b2b2b";
+            })
+            .catch(error => {
+                alert("❌ Error de conexión al guardar");
+            });
+        }
+
+        // ---------------------- FUNCIÓN PARA ELIMINAR PEDIDO ----------------------
+        function eliminarPedido(boton) {
+            const fila = boton.parentElement.parentElement;
+            const idPedido = fila.getAttribute("data-id");
+            const nombreRecibe = fila.querySelector(".editable[data-campo='nombredirecto']").textContent;
+
+            // Confirmar eliminación
+            const confirmacion = confirm(`¿Seguro que quieres eliminar el pedido de ${nombreRecibe}? 🗑️\nEsta acción no se puede deshacer.`);
+            if(!confirmacion) return;
+
+            // Enviar solicitud al script de Google
+            fetch(URL_DE_TU_SCRIPT, {
+                method: "POST",
+                body: new URLSearchParams({
+                    action: "eliminarPedido",
+                    idPedido: idPedido
+                })
+            })
+            .then(respuesta => respuesta.json())
+            .then(datos => {
+                if (datos.success) {
+                    alert("✅ Pedido eliminado correctamente");
+                    // Remover la fila de la tabla
+                    fila.remove();
+                    // Actualizar el contador de pedidos
+                    const contenedorMensaje = document.getElementById("header-info").querySelector("p") || document.getElementById("header-info").getElementsByTagName("p")[0];
+                    const totalPedidos = document.querySelectorAll("#resultado table tbody tr").length;
+                    if(totalPedidos === 0) {
+                        contenedorMensaje.outerHTML = "<p class='no-data'>❌ NO HAY PEDIDOS PROGRAMADOS</p>";
+                    } else {
+                        contenedorMensaje.outerHTML = `<p class='success'>✅ ${totalPedidos} PEDIDOS PROGRAMADOS</p>`;
+                    }
+                } else {
+                    alert("❌ Error al eliminar: " + datos.message);
+                }
+            })
+            .catch(error => {
+                alert("❌ Error de conexión al eliminar");
+                console.log(error);
+            });
+        }
+
+        // ---------------------- CARGAR AUTOMÁTICAMENTE ----------------------
+        window.onload = cargarLista;
+    </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Usuario</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #1a1a1a; color: white; }
+
+        .register-container { 
+            max-width: 450px; 
+            margin: 30px auto; 
+            background: #2b2b2b; 
+            padding: 30px; 
+            border-radius: 10px; 
+            border: 1px solid #2da42d;
+        }
+
+        h2 { margin-bottom: 25px; color: #2da42d; text-align: center; }
+        label { display: block; margin: 15px 0 5px; color: #cccccc; }
+
+        /* CONTENEDOR PARA CAMPO DE CONTRASEÑA + OJITO */
+        .password-container {
+            position: relative;
+            width: 100%;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #2da42d; 
+            border-radius: 6px; 
+            background: #1a1a1a; 
+            color: white;
+            font-size: 16px;
+        }
+
+        /* ESTILO DEL OJITO */
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #2da42d;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .submit-btn { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 25px; 
+            border: none; 
+            border-radius: 6px; 
+            background: #2da42d; 
+            color: white; 
+            font-size: 18px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        .submit-btn:hover { background: #228b22; }
+
+        .login-btn { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 15px; 
+            border: none; 
+            border-radius: 6px; 
+            background: #3a3a3a; 
+            color: white; 
+            cursor: pointer; 
+        }
+        .login-btn:hover { background: #4a4a4a; }
+
+        .message { 
+            margin-top: 15px; 
+            padding: 10px; 
+            border-radius: 5px; 
+            text-align: center; 
+            display: none;
+        }
+        .success { background: #2b542b; border: 1px solid #2da42d; }
+        .error { background: #542b2b; border: 1px solid #ff4444; }
+    </style>
+    <!-- ICONO DE OJITO (FONT AWESOME) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="register-container">
+        <h2>REGISTRO DE USUARIO</h2>
+        
+        <label for="reg-email">Correo Electrónico (para iniciar sesión)</label>
+        <input type="email" id="reg-email" placeholder="tu@email.com" required>
+
+        <label for="reg-pass">Contraseña</label>
+        <!-- CONTENEDOR PARA CONTRASEÑA + OJITO -->
+        <div class="password-container">
+            <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" required>
+            <button type="button" class="toggle-password" id="toggle-pass">
+                <i class="fas fa-eye-slash"></i>
+            </button>
+        </div>
+
+        <label for="reg-user-nombre">Nombre de Usuario/Negocio</label>
+        <input type="text" id="reg-user-nombre" placeholder="Ej: Tienda de Ropa XYZ o MARIA_LOPEZ" required>
+
+        <label for="reg-nombre-pila">Tu Nombre Real</label>
+        <input type="text" id="reg-nombre-pila" placeholder="Ej: María López" required>
+
+        <label for="reg-direccion">Dirección</label>
+        <input type="text" id="reg-direccion" placeholder="Calle, número, colonia" required>
+
+        <label for="reg-telefono">Teléfono de Contacto (10 dígitos)</label>
+        <input type="tel" id="reg-telefono" placeholder="Ej: 8441234567" required>
+
+        <label for="reg-rubro">Rubro de tu Negocio</label>
+        <input type="text" id="reg-rubro" placeholder="Ej: Ropa, Alimentos, Artesanías" required>
+
+        <button class="submit-btn" onclick="handleRegister()">REGISTRARSE</button>
+        
+        <div id="register-message" class="message"></div>
+
+        <button class="login-btn" onclick="window.location.href='inicio de Sesion.html'">¿Ya tienes cuenta? Inicia Sesión</button>
+    </div>
+
+    <script>
+        // MISMA URL DEL SCRIPT DE GOOGLE QUE USAMOS EN EL PERFIL
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbx_aBWgPzdKEWqiEFSuzyYZ95Lvc23ijU8dNqy8eckShQfL1oryFGKx1fIOThhFlXEs/exec";
+
+        // FUNCIÓN PARA MOSTRAR/OCULTAR CONTRASEÑA
+        const togglePass = document.getElementById('toggle-pass');
+        const passInput = document.getElementById('reg-pass');
+        
+        togglePass.addEventListener('click', () => {
+            const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passInput.setAttribute('type', type);
+            // Cambiar icono entre ojo cerrado y abierto
+            togglePass.innerHTML = type === 'password' ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        });
+
+        function mostrarMensaje(tipo, texto) {
+            const mensaje = document.getElementById('register-message');
+            mensaje.textContent = texto;
+            mensaje.className = `message ${tipo}`;
+            mensaje.style.display = 'block';
+            // Ocultar mensaje después de 5 segundos
+            setTimeout(() => mensaje.style.display = 'none', 5000);
+        }
+
+        function handleRegister() {
+            // VARIABLES AJUSTADAS A TU ESTRUCTURA DE COLUMNAS
+            const correo = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-pass').value.trim();
+            const userNombre = document.getElementById('reg-user-nombre').value.trim(); // Va a USER_NOMBRE
+            const nombrePila = document.getElementById('reg-nombre-pila').value.trim(); // Va a NOMBRE DE PILA
+            const direccion = document.getElementById('reg-direccion').value.trim();
+            const telefono = document.getElementById('reg-telefono').value.trim();
+            const rubro = document.getElementById('reg-rubro').value.trim();
+
+            // Validar que todos los campos estén llenos
+            if(!correo || !pass || !userNombre || !nombrePila || !direccion || !telefono || !rubro) {
+                mostrarMensaje('error', 'Completa todos los campos');
+                return;
+            }
+
+            // Validar contraseña mínima de 6 caracteres
+            if(pass.length < 6) {
+                mostrarMensaje('error', 'La contraseña debe tener mínimo 6 caracteres');
+                return;
+            }
+
+            // Validar teléfono numérico de 10 dígitos
+            const telefonoValido = /^[0-9]{10}$/.test(telefono);
+            if(!telefonoValido) {
+                mostrarMensaje('error', 'El teléfono debe ser numérico y tener 10 dígitos');
+                return;
+            }
+
+            // Validar formato de correo electrónico
+            const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+            if(!emailValido) {
+                mostrarMensaje('error', 'El formato del correo electrónico no es válido');
+                return;
+            }
+
+            // ENVIAR DATOS AL SCRIPT DE GOOGLE (NOMBRES DE PARÁMETROS AJUSTADOS)
+            fetch(URL_SCRIPT, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({
+                    action: "registrarUsuario", 
+                    email: correo,
+                    pass: pass,
+                    nombreNegocio: userNombre, // Ahora enviamos userNombre como nombreNegocio (coincide con la función)
+                    nombreReal: nombrePila, // Ahora enviamos nombrePila como nombreReal (coincide con la función)
+                    direccion: direccion,
+                    telefono: telefono,
+                    rubro: rubro
+                })
+            })
+            .then(res => {
+                if(!res.ok) throw new Error("Error en la conexión con el servidor");
+                return res.json();
+            })
+            .then(datos => {
+                if(datos.success) {
+                    mostrarMensaje('success', 'Usuario registrado exitosamente! Redirigiendo al inicio...');
+                    // Limpiar campos
+                    document.querySelectorAll('.register-container input').forEach(campo => campo.value = '');
+                    // Redirigir al login
+                    setTimeout(() => window.location.href = 'inicio de Sesion.html', 2000);
+                } else {
+                    mostrarMensaje('error', datos.message);
+                }
+            })
+            .catch(error => {
+                mostrarMensaje('error', 'Error al registrar: ' + error.message);
+            });
+        }
+
+        // Tecla Enter navega entre campos y envía formulario
+        const campos = document.querySelectorAll('.register-container input');
+        campos.forEach((campo, index) => {
+            campo.addEventListener('keypress', function(e) {
+                if(e.key === 'Enter') {
+                    e.preventDefault();
+                    if(index < campos.length - 1) {
+                        campos[index + 1].focus();
+                    } else {
+                        handleRegister();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil</title>
+    <!-- Librería de Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #1a1a1a; color: white; }
+
+        /* BARRA SUPERIOR CON MENÚ */
+        .top-bar {
+            background-color: #00cc00;
+            color: #000000;
+            padding: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            position: relative;
+            height: 60px; /* Ajustado para coincidir con la posición del menú */
+        }
+        .top-bar .menu-btn {
+            float: left;
+            background: none;
+            border: none;
+            color: #000000;
+            font-size: 22px;
+            cursor: pointer;
+            margin-top: -2px; /* Alineación del ícono */
+        }
+
+        /* MENÚ DESPLEGABLE */
+        .menu-desplegable {
+            background: #2b2b2b;
+            width: 100%;
+            max-width: 300px;
+            height: calc(100vh - 60px);
+            position: fixed;
+            top: 60px;
+            left: -100%;
+            padding-top: 16px;
+            padding-left: 16px;
+            transition: left 0.3s ease;
+            z-index: 50;
+            border-right: 2px solid #00ff00;
+            border-bottom: 2px solid #00ff00;
+        }
+        .menu-desplegable.mostrar {
+            left: 0;
+        }
+        .menu-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #3a3a3a;
+            cursor: pointer;
+            color: #00ff00;
+            font-size: 16px;
+        }
+        .menu-item:last-child {
+            border: none;
+            color: #ff4444;
+        }
+
+        /* CONTENEDOR DEL PERFIL */
+        .field-group { 
+            max-width: 450px; 
+            margin: 30px auto; 
+            background: #2b2b2b; 
+            padding: 30px; 
+            border-radius: 10px; 
+            border: 1px solid #2da42d;
+        }
+
+        h2 { 
+            margin-bottom: 25px; 
+            color: #2da42d; 
+            text-align: center; 
+            font-size: 22px;
+        }
+
+        label { 
+            margin-bottom: 8px; 
+            color: #cccccc; 
+            font-weight: bold;
+            font-size: 15px;
+            display: block;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border-radius: 6px; 
+            background: #1e1e1e; 
+            font-size: 16px;
+            color: white;
+        }
+
+        input.editable {
+            border: 1px solid #2da42d;
+        }
+
+        input.readonly {
+            border: 1px solid #3a3a3a;
+            color: #999999;
+            cursor: not-allowed;
+        }
+
+        .save-btn { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 10px; 
+            border: none; 
+            border-radius: 6px; 
+            background: #2da42d; 
+            color: white; 
+            font-size: 18px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        .save-btn:hover { 
+            background: #228b22; 
+            transition: all 0.3s;
+        }
+
+        .back-btn { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 15px; 
+            border: none; 
+            border-radius: 6px; 
+            background: #3a3a3a; 
+            color: #ffffff; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        .back-btn:hover { 
+            background: #4a4a4a; 
+            transition: all 0.3s;
+        }
+
+        .message { 
+            margin-top: 15px; 
+            padding: 10px; 
+            border-radius: 5px; 
+            text-align: center; 
+            display: none;
+        }
+        .success { 
+            background: #2b542b; 
+            border: 1px solid #2da42d; 
+            color: #ffffff;
+        }
+        .error { 
+            background: #542b2b; 
+            border: 1px solid #ff4444; 
+            color: #ffffff;
+        }
+
+        .btn-icon {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR CON MENÚ -->
+    <div class="top-bar">
+        <button class="menu-btn" id="btn-menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <span>PERFIL DE: <span id="nombre-vendedor"></span>
+    </div>
+
+    <!-- MENÚ DESPLEGABLE -->
+    <div class="menu-desplegable" id="menu">
+        <div class="menu-item" onclick="cargarFormularioCaptura()">CAPTURA</div>
+        <div class="menu-item" onclick="abrirProgramados()">PROGRAMADOS</div>
+        <div class="menu-item" onclick="abrirEnProceso()">EN PROCESO</div>
+        <div class="menu-item" onclick="abrirClientesAgrupados()">MIS CLIENTES</div>
+        <div class="menu-item">REPORTE GENERAL</div>
+        <div class="menu-item" onclick="abrirMiPerfil()">MIS DATOS</div>
+        <div class="menu-item" onclick="cerrarSesion()">SALIR</div>
+    </div>
+       
+
+	<div class="field-group">
+    
+    <label for="perfil-email">Correo Electrónico</label>
+    <input type="email" id="perfil-email" readonly>
+
+    <label for="perfil-nombre-negocio">Nombre del Negocio</label>
+    <input type="text" id="perfil-nombre-negocio" readonly>
+
+    <label for="perfil-pass">Contraseña</label>
+    <input type="text" id="perfil-pass" class="editable" required>
+    
+    <label for="perfil-nombre-real">Nombre de Usuario</label>
+    <input type="text" id="perfil-nombre-real" class="editable" required>
+
+    <label for="perfil-telefono">Teléfono</label>
+    <input type="tel" id="perfil-telefono" class="editable" required>
+
+    <label for="perfil-direccion">Dirección</label>
+    <input type="text" id="perfil-direccion" class="editable" required>
+
+    <label for="perfil-rubro">Rubro</label>
+    <input type="text" id="perfil-rubro" class="editable" required>
+
+        <button class="save-btn" onclick="handleSaveChanges()">GUARDAR CAMBIOS</button>
+        <div id="profile-message" class="message"></div>
+	<button class="back-btn" onclick="window.location.href='menu_usuario_local.html'">CANCELAR</button>
+
+</div>
+
+
+    <script>
+	const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbx_aBWgPzdKEWqiEFSuzyYZ95Lvc23ijU8dNqy8eckShQfL1oryFGKx1fIOThhFlXEs/exec";
+	const USUARIO = sessionStorage.getItem("usuarioActual") || "FANNY Chic";
+	const menu = document.getElementById('menu');
+	const btnMenu = document.getElementById('btn-menu');
+	let nombreOriginalVendedor = "";
+
+
+// FUNCIONES DEL MENÚ DESPLEGABLE
+btnMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.classList.toggle('mostrar');
+});
+document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target) && e.target !== btnMenu) menu.classList.remove('mostrar');
+});
+
+
+// FUNCIONES DE NAVEGACIÓN DEL MENÚ
+function cargarFormularioCaptura() {
+    menu.classList.remove('mostrar');
+    window.location.href = "formulario_captura.html";
+}
+function abrirProgramados() {
+    menu.classList.remove('mostrar');
+    window.location.href = "Pedidos_Programados.html";
+}
+function abrirEnProceso() {
+    menu.classList.remove('mostrar');
+    window.location.href = "Pedidos_En_Proceso.html";
+}
+function abrirClientesAgrupados() {
+    menu.classList.remove('mostrar');
+    window.location.href = "Clientes_Agrupados.html";
+}
+function abrirMiPerfil() {
+    menu.classList.remove('mostrar');
+    window.location.href = "Mi_Perfil.html";
+}
+function cerrarSesion() {
+    const confirmar = confirm('¿Seguro que quieres salir? 🤔');
+    if(confirmar) {
+        alert('Sesión cerrada correctamente! 👋');
+        sessionStorage.removeItem("usuarioActual");
+        window.location.href = "Inicio de Sesion.html";
+    }
+    menu.classList.remove('mostrar');
+}
+
+
+// FUNCIÓN PARA MOSTRAR MENSAJES
+function mostrarMensaje(tipo, texto) {
+    const mensaje = document.getElementById('profile-message');
+    if(!mensaje) return; // Evita errores si no existe el elemento
+    mensaje.textContent = texto;
+    mensaje.className = `message ${tipo}`;
+    mensaje.style.display = 'block';
+    setTimeout(() => mensaje.style.display = 'none', 3500);
+}
+
+
+// CARGAR DATOS DEL VENDEDOR LOGUEADO
+function cargarDatosPerfil() {
+    if (!USUARIO) {
+        mostrarMensaje('error', 'No se detectó el vendedor logueado');
+        setTimeout(() => window.location.href = "Inicio de Sesion.html", 2000);
+        return;
+    }
+
+    document.getElementById('nombre-vendedor').textContent = USUARIO.toUpperCase();
+    nombreOriginalVendedor = USUARIO;
+
+    fetch(URL_SCRIPT, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            action: "obtenerDatosVendedor",
+            nombreVendedor: USUARIO
+        })
+    })
+    .then(res => {
+        if(!res.ok) throw new Error("Error en la respuesta del servidor");
+        return res.json();
+    })
+    .then(datos => {
+        if (datos.success) {
+            document.getElementById('perfil-email').value = datos.datos.correo || "";
+            document.getElementById('perfil-nombre-negocio').value = datos.datos.NombreVendedor || "";
+            document.getElementById('perfil-pass').value = datos.datos.contrasena || "";
+            document.getElementById('perfil-nombre-real').value = datos.datos.NombrePila || "";
+            document.getElementById('perfil-telefono').value = datos.datos.telefono || "";
+            document.getElementById('perfil-direccion').value = datos.datos.direccion || "";
+            document.getElementById('perfil-rubro').value = datos.datos.rubro || "";
+
+            // ACTIVA LA NAVEGACIÓN CON ENTER DESPUÉS DE CARGAR DATOS
+            activarNavegacionEnter();
+        } else {
+            mostrarMensaje('error', datos.message);
+        }
+    })
+    .catch(error => {
+        mostrarMensaje('error', 'Error de conexión: ' + error.message);
+    });
+}
+
+
+// GUARDAR CAMBIOS
+function handleSaveChanges() {
+
+    const contrasena = document.getElementById('perfil-pass').value.trim(); 
+    const NombrePila = document.getElementById('perfil-nombre-real').value.trim();
+    const telefono = document.getElementById('perfil-telefono').value.trim();
+    const direccion = document.getElementById('perfil-direccion').value.trim();
+    const rubro = document.getElementById('perfil-rubro').value.trim();
+
+    if (!contrasena || !NombrePila || !telefono || !direccion || !rubro) {
+        mostrarMensaje('error', 'Completa todos los campos editables');
+        return;
+    }
+
+    if (!/^[0-9]{10}$/.test(telefono)) {
+        mostrarMensaje('error', 'El teléfono debe tener 10 dígitos numéricos');
+        return;
+    }
+
+    fetch(URL_SCRIPT, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            action: "guardarDatosVendedor",
+            nombreVendedor: nombreOriginalVendedor,
+            contrasena: contrasena,
+            NombrePila: NombrePila,
+            telefono: telefono,
+            direccion: direccion,
+            rubro: rubro
+        })
+    })
+    .then(res => {
+        if(!res.ok) throw new Error("Error en la respuesta del servidor");
+        return res.json();
+    })
+    .then(datos => {
+        if (datos.success) {
+            mostrarMensaje('success', datos.message);
+            // No actualizamos el nombre de usuario en sessionStorage para mantener consistencia
+            document.getElementById('nombre-vendedor').textContent = nombreOriginalVendedor.toUpperCase();
+
+	   // ESTA LÍNEA ES PARA REDIRIGIR AL MENÚ DESPUÉS DE LOS SEGUNDOS QUE NECESITES↓
+              setTimeout(() => {
+               window.location.href = "menu_usuario_local.html"; 
+              }, 5000); // son milisegundos cada 1000 = 1 segundo
+
+        } else {
+            mostrarMensaje('error', datos.message);
+        }
+    })
+    .catch(error => {
+        mostrarMensaje('error', 'Error de conexión: ' + error.message);
+    });
+}
+
+
+// NAVEGACIÓN CON TECLA ENTER
+function activarNavegacionEnter() {
+    const camposEditables = document.querySelectorAll('.editable');
+    camposEditables.forEach((campo, index) => {
+        campo.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if(index < camposEditables.length - 1) {
+                    camposEditables[index + 1].focus();
+                } else {
+                    handleSaveChanges();
+                }
+            }
+        });
+    });
+}
+
+
+// CARGAR AL INICIAR
+window.onload = cargarDatosPerfil;
+    </script>
+</body>
+</html>

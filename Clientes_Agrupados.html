@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>👥 CLIENTES AGRUPADOS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body {
+            background-color: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+        }
+        .top-bar {
+            background-color: #00cc00;
+            color: #000000;
+            padding: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .top-bar .menu-btn {
+            float: left;
+            background: none;
+            border: none;
+            color: #000000;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .menu-desplegable {
+            background: #2b2b2b;
+            width: 100%;
+            max-width: 300px;
+            height: calc(100vh - 60px);
+            position: fixed;
+            top: 60px;
+            left: -100%;
+            padding-top: 16px;
+            padding-left: 16px;
+            transition: left 0.3s;
+            z-index: 50;
+            border-right: 2px solid #00ff00;
+            border-bottom: 2px solid #00ff00;
+        }
+        .menu-desplegable.mostrar {
+            left: 0;
+        }
+        .menu-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #3a3a3a;
+            cursor: pointer;
+            color: #00ff00;
+        }
+        .menu-item:last-child {
+            border: none;
+            color: #ff4444;
+        }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background-color: #2b2b2b;
+            padding: 15px;
+            border: 1px solid #00ff00;
+        }
+        .btn-refresh {
+            background-color: transparent;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 8px 18px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-refresh:hover {
+            background-color: #00ff00;
+            color: #000000;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+        th {
+            background-color: #2b2b2b;
+            color: #00ff00;
+            border-bottom: 2px solid #00ff00;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        td {
+            background-color: #2b2b2b;
+            color: #ffffff;
+            border-bottom: 1px solid #00ff00;
+            padding: 10px;
+        }
+        tr:hover td {
+            color: #00ff00;
+        }
+        .no-data, .loading, .success {
+            font-size: 16px;
+            margin: 0;
+        }
+        .no-data {
+            color: #ff4444;
+        }
+        .loading {
+            color: #00ff00;
+        }
+        .success {
+            color: #00ff00;
+        }
+        .btn-enviar {
+            background-color: #00cc00;
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-enviar:hover {
+            background-color: #00ff00;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="top-bar">
+        <button class="menu-btn" id="btn-menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <span id="titulo-clientes">CLIENTES AGRUPADOS</span>
+    </div>
+
+    <div class="menu-desplegable" id="menu">
+        <div class="menu-item" onclick="cargarFormularioCaptura()">CAPTURA</div>
+        <div class="menu-item" onclick="abrirProgramados()">PROGRAMADOS</div>
+        <div class="menu-item" onclick="abrirEnProceso()">EN PROCESO</div>
+        <div class="menu-item" onclick="abrirClientesAgrupados()">MIS CLIENTES</div>
+        <div class="menu-item">REPORTE GENERAL</div>
+        <div class="menu-item" onclick="abrirMiPerfil()">MI PERFIL</div>
+        <div class="menu-item" onclick="cerrarSesion()">SALIR</div>
+    </div>
+
+    <div class="header-section" id="header-info">
+        <p class="loading">CARGANDO CLIENTES...</p>
+        <button class="btn-refresh" onclick="cargarClientesAgrupados()">🔄 ACTUALIZAR</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <script>
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbx_aBWgPzdKEWqiEFSuzyYZ95Lvc23ijU8dNqy8eckShQfL1oryFGKx1fIOThhFlXEs/exec";
+        const USUARIO = sessionStorage.getItem("usuarioActual");
+        const menu = document.getElementById('menu');
+        const btnMenu = document.getElementById('btn-menu');
+
+        // MENU DESPLEGABLE
+        btnMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menu.classList.toggle('mostrar');
+        });
+        document.addEventListener('click', (e) => {
+            if (!menu.contains(e.target) && e.target !== btnMenu) menu.classList.remove('mostrar');
+        });
+
+        // ---------------------- FUNCIONES DEL MENÚ ----------------------
+        function cargarFormularioCaptura() {
+            menu.classList.remove('mostrar');
+            window.location.href = "formulario_captura.html";
+        }
+
+        function abrirProgramados() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Pedidos_Programados.html";
+        }
+         
+	function abrirEnProceso() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Pedidos_En_Proceso.html";
+        }
+        
+        function abrirClientesAgrupados() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Clientes_Agrupados.html";
+        }
+
+	function abrirMiPerfil() {
+            menu.classList.remove('mostrar');
+            window.location.href = "Mi_Perfil.html";
+        }
+
+	function cerrarSesion() {
+            const confirmar = confirm('¿Seguro que quieres salir? 🤔');
+            if(confirmar) {
+                alert('Sesión cerrada correctamente! 👋');
+                window.location.href = "Inicio de Sesion.html";
+            }
+            menu.classList.remove('mostrar');
+        }
+
+        // FUNCIÓN PRINCIPAL: CARGAR CLIENTES AGRUPADOS
+        function cargarClientesAgrupados() {
+            if(USUARIO) document.getElementById('titulo-clientes').textContent = `CLIENTES DE ${USUARIO.toUpperCase()}`;
+            
+            document.getElementById("header-info").getElementsByTagName("p")[0].innerHTML = "CARGANDO...";
+            document.getElementById("header-info").getElementsByTagName("p")[0].className = "loading";
+
+            fetch(URL_SCRIPT, {
+                method: "POST",
+                body: new URLSearchParams({
+                    action: "obtenerClientesAgrupadosPorNombreYDireccion",
+                    vendedor: USUARIO
+                })
+            })
+            .then(res => res.json())
+            .then(datos => {
+                let contenido = "";
+                let mensaje = "";
+
+                if (datos.success) {
+                    if (datos.clientes.length === 0) {
+                        mensaje = "<p class='no-data'>❌ NO HAY CLIENTES REGISTRADOS</p>";
+                    } else {
+                        mensaje = `<p class='success'>✅ ${datos.clientes.length} COMBINACIONES ÚNICAS</p>`;
+                        contenido += `<table>
+                            <thead>
+                                <tr>
+                                    <th>NOMBRE CLIENTE</th>
+                                    <th>DIRECCIÓN</th>
+                                    <th>TELEFONO</th>
+                                    <th>CANTIDAD DE REGISTROS</th>
+				    <th>ACCIONES</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+
+                        datos.clientes.forEach(cli => {
+                            contenido += `<tr>
+                                <td>${cli.nombre || "-"}</td>
+                                <td>${cli.direccion || "-"}</td>
+                                <td>${cli.telefono || "-"}</td>
+                                <td>${cli.cantidadPedidos || 0}</td>
+				<td>
+      				    <button class="btn-enviar" onclick="enviarACaptura('${cli.nombre}', '${cli.direccion}', '${cli.telefono}', '${cli.zona || ""}', '${cli.referencia || ""}', '${USUARIO}')">
+                                        <i class="fas fa-arrow-right"></i> Enviar a Captura
+                                    </button>
+			     </td>
+                            </tr>`;
+                        });
+
+                        contenido += `</tbody></table>`;
+                    }
+                } else {
+                    mensaje = `<p class='no-data'>❌ ERROR: ${datos.message}</p>`;
+                }
+
+                document.getElementById("header-info").getElementsByTagName("p")[0].outerHTML = mensaje;
+                document.getElementById("resultado").innerHTML = contenido;
+            })
+            .catch(() => {
+                document.getElementById("header-info").getElementsByTagName("p")[0].outerHTML = `<p class='no-data'>❌ ERROR DE CONEXIÓN</p>`;
+            });
+        }
+
+	    // ********************* FUNCIÓN ENVIAR A CAPTURA    **********************************
+  	function enviarACaptura(nombre, direccion, telefono, zona, referencia, quienEnvia) {
+	    let contenido = prompt("¿Qué vas a mandar en esta ocasión? (Campo obligatorio)");
+      	if (!contenido) {
+            alert("❌ El contenido es obligatorio!");
+            return;
+        }
+
+        let cobrar = prompt("¿Cuánto vas a cobrar en esta ocasión? (Escribe 0 si aplica)");
+        if (cobrar === null || cobrar === "") {
+            cobrar = "0";
+        }
+
+        fetch(URL_SCRIPT, {
+            method: "POST",
+            body: new URLSearchParams({
+                action: "enviarACaptura",
+                nombre: nombre,
+                direccion: direccion,
+                telefono: telefono,
+                zona: zona,
+                referencia: referencia,
+                quienEnvia: quienEnvia,
+                contenido: contenido,
+                cobrar: cobrar
+            })
+        })
+        .then(respuesta => respuesta.json())
+        .then(datos => {
+            if (datos.success) {
+                alert("✅ Cliente enviado a Captura exitosamente!\nEstado: Programado");
+                cargarClientesAgrupados(); // Actualiza la tabla después de enviar
+            } else {
+                alert("❌ Error: " + datos.message);
+            }
+        })
+        .catch(error => alert("❌ Error de conexión: " + error.message));
+    }
+
+    // CARGAR AL INICIAR
+    window.onload = cargarClientesAgrupados;
+
+</script>
+</body>
+</html>

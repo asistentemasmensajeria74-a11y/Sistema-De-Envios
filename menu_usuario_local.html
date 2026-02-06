@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú de Usuario</title>
+    <style>
+        /* ---------------------- ESTILOS GENERALES ---------------------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #1a1a1a; color: white; }
+
+        /* ---------------------- BARRA SUPERIOR ---------------------- */
+        .top-bar { 
+            background: #2da42d; 
+            padding: 8px 16px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+        }
+        .menu-hamburguesa { font-size: 24px; cursor: pointer; }
+        .top-bar h1 { font-size: 18px; }
+        .imagen-logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+
+        /* ---------------------- MENÚ DESPLEGABLE ---------------------- */
+        .menu-desplegable {
+            background: #2b2b2b;
+            width: 100%; max-width: 300px;
+            height: calc(100vh - 56px);
+            position: fixed;
+            top: 56px;
+            left: -100%;
+            padding-top: 16px; padding-left: 16px;
+            transition: left 0.3s;
+            z-index: 50;
+            border-right: 2px solid #2da42d;
+            border-bottom: 2px solid #2da42d;
+        }
+        .menu-desplegable.mostrar { left: 0; }
+        .menu-item { padding: 16px 0; border-bottom: 1px solid #3a3a3a; cursor: pointer; }
+        .menu-item:last-child { border: none; color: #ff4444; }
+
+        /* ---------------------- ÁREA DE CONTENIDO ---------------------- */
+        .area-contenido { padding: 16px; margin-top: 10px; }
+
+        /* ---------------------- LÍNEA INFERIOR ---------------------- */
+        .linea-inferior { background: #2da42d; height: 8px; width: 100%; position: fixed; bottom: 0; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ---------------------- ESTRUCTURA VISIBLE ---------------------- -->
+    <div class="top-bar">
+        <div class="menu-hamburguesa" id="btn-menu">
+            <i class="fas fa-bars"></i>
+        </div>
+        <h1>MENU DE USUARIO</h1>
+        <img src="https://www.appsheet.com:443/fsimage.png?appid=8368c2cc-37ad-4fd3-b3f2-216521841953&datasource=google&filename=DocId%3D10RJ010Q-Xx_4selmW5HY-Lq07PVvvqlp&signature=4fd4e2a849958901a08a94b432662ee1216c8f7169e80dc93b8e45471c819e48&tableprovider=google&userid=5923152" alt="Logo" class="imagen-logo">
+    </div>
+
+    <div class="menu-desplegable" id="menu">
+        <div class="menu-item" onclick="cargarFormularioCaptura()">CAPTURA</div>
+        <div class="menu-item" onclick="abrirProgramados()">PROGRAMADOS</div>
+        <div class="menu-item" onclick="abrirEnProceso()">EN PROCESO</div>
+        <div class="menu-item" onclick="abrirClientesAgrupados()">MIS CLIENTES</div>
+        <div class="menu-item">REPORTE GENERAL</div>
+        <div class="menu-item" onclick="abrirMiPerfil()">MI PERFIL</div>
+        <div class="menu-item" onclick="cerrarSesion()">SALIR</div>
+    </div>
+
+    <div class="area-contenido" id="area-contenido">
+        <p>Presiona las tres líneas para seleccionar una opción</p>
+    </div>
+
+    <div class="linea-inferior"></div>
+
+
+    <!-- ---------------------- CÓDIGO DE FUNCIONES ---------------------- -->
+    <script>
+        /* ---------------------- FUNCIÓN 1: ABRIR/CERRAR MENÚ ---------------------- */
+        document.getElementById('btn-menu').addEventListener('click', function() {
+            const menu = document.getElementById('menu');
+            menu.classList.toggle('mostrar');
+        });
+
+        /* ---------------------- FUNCIÓN 2: CARGAR FORMULARIO ---------------------- */
+        function cargarFormularioCaptura() {
+            const menu = document.getElementById('menu');
+            menu.classList.remove('mostrar');
+            // Redirige al archivo del formulario
+            window.location.href = "formulario_captura.html";
+        }
+ 
+       /* ---------------------- FUNCIÓN 3: CARGAR PEDIDOS PROGRAMADOS ---------------------- */
+        function abrirProgramados() {
+            const menu = document.getElementById('menu');
+            menu.classList.remove('mostrar');
+            // Redirige al archivo de Pedidos programados
+            window.location.href = "Pedidos_Programados.html";
+        }
+
+       /* ---------------------- FUNCIÓN 4: CARGAR PEDIDOS EN PROCESO ---------------------- */
+        function abrirEnProceso() {
+            const menu = document.getElementById('menu');
+            menu.classList.remove('mostrar');
+            // Redirige al archivo de Pedidos En Proceso
+            window.location.href = "Pedidos_En_Proceso.html";
+        }
+
+       /* ---------------------- FUNCIÓN 5: CARGAR CLIENTES AGRUPADOS ---------------------- */
+        function abrirClientesAgrupados() {
+            const menu = document.getElementById('menu');
+            menu.classList.remove('mostrar');
+            // Redirige al archivo de Clientes Agrupados
+            window.location.href = "Clientes_Agrupados.html";
+        }
+
+	/* ---------------------- FUNCIÓN 7: CARGAR MI PERFIL ---------------------- */
+        function abrirMiPerfil() {
+            const menu = document.getElementById('menu');
+            menu.classList.remove('mostrar');
+            // Redirige al archivo de mi perfil
+            window.location.href = "Mi_Perfil.html";
+        }
+
+
+        /* ---------------------- FUNCIÓN 8: CERRAR SESIÓN ---------------------- */
+        function cerrarSesion() {
+            const confirmar = confirm('¿Seguro que quieres salir? 🤔');
+            if(confirmar) {
+                alert('Sesión cerrada correctamente! 👋');
+                // Redirige al inicio de sesión como pediste
+                window.location.href = "Inicio de Sesion.html";
+            }
+        }
+    </script>      
+</body>
+</html>
